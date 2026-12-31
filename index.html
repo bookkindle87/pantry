@@ -662,13 +662,17 @@
         <button type="button" class="np-key" onclick="npAppend('7')">7</button>
         <button type="button" class="np-key" onclick="npAppend('8')">8</button>
         <button type="button" class="np-key" onclick="npAppend('9')">9</button>
-        <button type="button" class="np-key" onclick="npAppend('00')">00</button>
+        <button type="button" class="np-key" onclick="npAppend('.')">.</button>
         <button type="button" class="np-key" onclick="npAppend('0')">0</button>
-        <button type="button" class="np-key" onclick="npAppend('000')">000</button>
+        <button type="button" class="np-key" onclick="npAppend('=')">=</button>
       </div>
-      <div class="np-actions">
+      <div class="np-actions" style="grid-template-columns: repeat(3, 1fr);">
+        <button type="button" class="np-key" onclick="npAppend('00')">00</button>
+        <button type="button" class="np-key" onclick="npAppend('000')">000</button>
+        <button type="button" class="np-key" onclick="npBackspace()">⌫</button>
+      </div>
+      <div class="np-actions" style="grid-template-columns: 1fr 1.35fr; margin-top:6px;">
         <button type="button" class="btn" onclick="npClear()">Clear</button>
-        <button type="button" class="btn" onclick="npBackspace()">⌫</button>
         <button type="button" class="btn btn-sage" onclick="npApply()">Pakai</button>
       </div>
       <button type="button" class="btn btn-terra" id="npSaveNextBtn" style="width:100%; margin-top:8px;" onclick="npSaveAndNext()">Simpan &amp; Lanjut</button>
@@ -913,6 +917,39 @@
       npApply();
       if (queueMovement(true)) { npExpr = ""; renderNumpad(); }
     }
+function handleNumpadKeydown(e) {
+      const modal = document.getElementById("numpadModal");
+      if (!modal || !modal.classList.contains("open")) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeNumpad();
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        npApply();
+        return;
+      }
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        npBackspace();
+        return;
+      }
+      if (e.key === "Delete") {
+        e.preventDefault();
+        npClear();
+        return;
+      }
+
+      const key = e.key === "," ? "." : e.key;
+      if (/^[0-9+\-*/().]$/.test(key)) {
+        e.preventDefault();
+        npAppend(key);
+      }
+    }
+
+    document.addEventListener("keydown", handleNumpadKeydown);
 
     function setDateField(id, iso) {
       document.getElementById(id).value = iso || "";
