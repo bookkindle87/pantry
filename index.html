@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantry Tracker — Autumn Cream Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #f3e9d2;
+      --surface: #fbf6ea;
+      --surface-2: #ede1c7;
+      --border: #dccca9;
+      --orange: #f2a151;
+      --terra: #d95f4b;
+      --sage: #8e9b63;
+      --caramel: #c48a5a;
+      --cocoa: #6e3a22;
+      --muted: #8b6852;
+      --cloud: #fffdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Albert Sans", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 8% 6%, rgba(242, 161, 81, 0.16), transparent 36%),
+        radial-gradient(circle at 92% 12%, rgba(142, 155, 99, 0.15), transparent 38%),
+        var(--bg-cream);
+      color: var(--cocoa);
+      padding: 16px 16px 88px;
+      font-size: 12.5px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(110, 58, 34, 0.06);
+    }
+    header::after {
+      content: "";
+      position: absolute; right: -18px; top: -18px; width: 92px; height: 92px;
+      border-radius: 999px; border: 1.5px dashed rgba(110, 58, 34, 0.18); pointer-events: none;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    h1 { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.9rem; font-weight: 600; line-height: 1; color: var(--cocoa); }
+    .status { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .btn {
+      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--cloud); color: var(--cocoa); font-weight: 600; font-size: 12px;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-2); transform: translateY(-1px); }
+    .btn-terra { background: var(--terra); color: var(--cloud); border-color: var(--terra); }
+    .btn-terra:hover { background: var(--cocoa); border-color: var(--cocoa); }
+    .btn-sage { background: var(--sage); color: var(--cloud); border-color: var(--sage); }
+    .btn-orange { background: var(--orange); color: var(--cocoa); border-color: var(--orange); font-weight: 700; }
+    .btn-caramel { background: var(--caramel); color: var(--cloud); border-color: var(--caramel); }
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
+
+    .tabs {
+      display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+      padding: 5px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1; border: none; background: transparent; color: var(--muted);
+      font-weight: 700; padding: 9px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .tab.active { background: var(--cocoa); color: var(--cloud); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px 14px;
+    }
+    .kpi .lbl { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; color: var(--cocoa); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(110, 58, 34, 0.06);
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: flex-end; }
+    label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 4px; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .label-row label { margin-bottom: 0; }
+    .numpad-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--cocoa);
+      border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .numpad-btn:hover { background: var(--orange); border-color: var(--orange); }
+
+    input, select, textarea, .date-trigger {
+      width: 100%; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--cloud); color: var(--cocoa);
+      font-family: inherit; font-size: 12.5px;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(242, 161, 81, 0.45); border-color: var(--caramel); }
+    .date-trigger { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; }
+
+    /* Display helper untuk semua angka & formula */
+    .num-assist {
+      margin-top: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .num-main { font-size: 11.5px; font-weight: 700; color: var(--terra); font-variant-numeric: tabular-nums; }
+    .num-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .digit-chip {
+      background: var(--cloud);
+      border: 1px solid var(--border);
+      color: var(--cocoa);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+    .digit-chip.warn { background: rgba(217, 95, 75, 0.18); border-color: var(--terra); color: #8c2f1e; }
+
+    .amt-helper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px; }
+    .amt-preview { font-size: 11px; font-weight: 700; color: var(--terra); font-variant-numeric: tabular-nums; }
+    .amt-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .amt-chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--cocoa);
+      border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .amt-chip:hover { background: var(--sage); color: var(--cloud); border-color: var(--sage); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; background: var(--cloud); min-width: 720px; }
+    th, td { border-bottom: 1px solid #eadec6; padding: 8px 10px; font-size: 12px; vertical-align: middle; }
+    th { background: var(--surface-2); color: var(--cocoa); text-align: left; font-size: 10px; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .row-actions { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+
+    .stock-bar-wrap { width: 88px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 3px; margin-left: auto; }
+    .stock-bar { height: 100%; border-radius: 999px; }
+
+    .compact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .compact-card {
+      background: var(--cloud); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .compact-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .compact-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .b-in { background: rgba(142, 155, 99, 0.24); color: #4b5727; }
+    .b-low { background: rgba(242, 161, 81, 0.28); color: #8c4d10; }
+    .b-out { background: rgba(217, 95, 75, 0.24); color: #962f1e; }
+    .b-pending { background: rgba(196, 138, 90, 0.25); color: #6e3a22; }
+    .b-exp { background: rgba(217, 95, 75, 0.16); color: #8c2f1e; margin-left: 4px; }
+
+    .formula-pill { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--muted); }
+    .subtotal-pill { color: var(--caramel); font-weight: 700; }
+
+    .progress-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }
+    .progress-track { height: 8px; background: var(--cloud); border-radius: 999px; overflow: hidden; margin-top: 6px; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: var(--sage); transition: width 0.25s ease; }
+    .aisle-group { margin-bottom: 14px; }
+    .aisle-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--cocoa); margin-bottom: 7px; padding-left: 4px; }
+    .check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; }
+    .check-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--cloud); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px;
+    }
+    .check-item.done { background: var(--surface-2); opacity: 0.78; }
+    .check-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .check-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--sage); cursor: pointer; }
+    .check-title { font-weight: 700; }
+    .check-item.done .check-title { text-decoration: line-through; color: var(--muted); }
+    .check-meta { font-size: 10.5px; color: var(--muted); }
+
+    .sticky-bar {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: min(760px, calc(100% - 24px)); background: var(--cocoa); color: var(--cloud);
+      border-radius: 999px; padding: 10px 18px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; box-shadow: 0 14px 30px rgba(110, 58, 34, 0.28); z-index: 1200;
+    }
+    .sticky-meta { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .usage-box { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .usage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(110, 58, 34, 0.36); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1500;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-bg.numpad-layer { z-index: 2400; }
+    .modal {
+      width: 100%; max-width: 495px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; box-shadow: 0 18px 40px rgba(110, 58, 34, 0.22);
+    }
+    .numpad-modal { max-width: 425px; }
+    .np-display { background: var(--cloud); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 6px; }
+    .np-val { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; word-break: break-all; }
+    .np-sub { font-size: 11.5px; color: var(--terra); font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .np-grouped { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--cocoa); margin-top: 3px; }
+    .np-warn { font-size: 10.5px; color: var(--terra); font-weight: 700; min-height: 16px; margin-bottom: 6px; }
+    .np-ops { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
+    .np-op {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--cocoa);
+      border-radius: 11px; padding: 8px 0; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .np-op:hover { background: var(--orange); border-color: var(--orange); }
+    .np-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .np-key {
+      border: 1px solid var(--border); background: var(--cloud); color: var(--cocoa);
+      border-radius: 14px; padding: 12px 0; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    }
+    .np-key:hover { background: var(--orange); border-color: var(--orange); }
+    .np-actions { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 11px; }
+
+    .cal-popover {
+      position: fixed; z-index: 2600; width: 266px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 10px;
+      display: none; box-shadow: 0 14px 30px rgba(110, 58, 34, 0.22);
+    }
+    .cal-popover.open { display: block; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 10.5px; }
+    .cal-day { border: none; background: var(--cloud); color: var(--cocoa); border-radius: 8px; padding: 5px 0; cursor: pointer; font-weight: 600; }
+    .cal-day:hover { background: var(--orange); }
+    .cal-day.selected { background: var(--cocoa); color: var(--cloud); }
+    .cal-day.empty { background: transparent; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--cloud); color: var(--cocoa); font-weight: 700; cursor: pointer;
+    }
+
+    .hidden { display: none; }
+    .toast {
+      position: fixed; bottom: 72px; right: 16px; background: var(--cocoa); color: var(--cloud);
+      padding: 10px 14px; border-radius: 999px; font-size: 12px; z-index: 2800;
+      display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 24px rgba(110, 58, 34, 0.25);
+    }
+    .toast-undo {
+      border: none; background: var(--orange); color: var(--cocoa); font-weight: 700;
+      font-size: 11px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand-row">
+        <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+          <circle cx="19" cy="19" r="16" fill="#ede1c7" stroke="#6e3a22" stroke-width="1.3"/>
+          <path d="M19 8.5c2.2 5.6 5.6 9 11.2 11.2-5.6 2.2-9 5.6-11.2 11.2-2.2-5.6-5.6-9-11.2-11.2 5.6-2.2 9-5.6 11.2-11.2z" fill="#8e9b63"/>
+          <circle cx="19" cy="19" r="2.6" fill="#d95f4b"/>
+        </svg>
+        <div>
+          <h1>Pantry Tracker</h1>
+          <div class="status" id="statusText">Menghubungkan ke Apps Script...</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" onclick="syncFromSheet()">↓ Sync dari Sheet</button>
+        <button type="button" class="btn btn-sage" onclick="syncToSheet()">↑ Sync ke Sheet <span id="queueBadge"></span></button>
+        <button type="button" class="btn btn-caramel" onclick="openMoveModal('outgoing')">− Outgoing List</button>
+        <button type="button" class="btn btn-terra" onclick="openMoveModal('grocery')">+ Grocery List</button>
+        <button type="button" class="btn btn-orange" onclick="openQuickPaste()">Paste Struk</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('pantry', this)">1. Pantry Stock</button>
+      <button class="tab" onclick="switchTab('archive', this)">2. Archive &amp; Antrean</button>
+      <button class="tab" onclick="switchTab('checklist', this)">3. Grocery Checklist</button>
+    </div>
+
+    <!-- TAB 1: PANTRY -->
+    <section id="tab-pantry" class="card">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">TOTAL ITEM</div><div class="val" id="kpiTotal">0</div></div>
+        <div class="kpi"><div class="lbl">IN STOCK</div><div class="val" id="kpiIn">0</div></div>
+        <div class="kpi"><div class="lbl">LOW STOCK</div><div class="val" id="kpiLow">0</div></div>
+        <div class="kpi"><div class="lbl">OUT OF STOCK</div><div class="val" id="kpiOut">0</div></div>
+        <div class="kpi"><div class="lbl">MAU EXPIRED</div><div class="val" id="kpiExp">0</div></div>
+        <div class="kpi"><div class="lbl">PENDING QUEUE</div><div class="val" id="kpiPending">0</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div style="flex:1; min-width:180px;">
+          <label>CARI BARANG</label>
+          <input id="searchPantry" type="text" placeholder="Ketik nama barang..." oninput="renderPantry()" />
+        </div>
+        <div style="width:175px;">
+          <label>KATEGORI</label>
+          <select id="filterCat" onchange="renderPantry()">
+            <option value="ALL">Semua Kategori</option>
+          </select>
+        </div>
+        <div style="width:170px;">
+          <label>STATUS STOK</label>
+          <select id="filterStock" onchange="renderPantry()">
+            <option value="ALL">Semua Status</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out Of Stock">Out Of Stock</option>
+            <option value="Expiring">Mau Expired (≤7 hr / Lewat)</option>
+          </select>
+        </div>
+        <button type="button" class="btn" id="compactToggleBtn" onclick="toggleCompactView()">Mode: Tabel</button>
+      </div>
+
+      <div class="table-wrap" id="pantryTableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ITEM</th>
+              <th>CATEGORY</th>
+              <th>UNIT</th>
+              <th class="num">SISA STOK</th>
+              <th>STATUS</th>
+              <th>EXPIRY</th>
+              <th style="text-align:right;">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="pantryBody"></tbody>
+        </table>
+      </div>
+      <div class="compact-grid hidden" id="pantryCompactGrid"></div>
+    </section>
+
+    <!-- TAB 2: ARCHIVE & ANTREAN -->
+    <section id="tab-archive" class="card hidden">
+      <div class="toolbar">
+        <div style="width:170px;">
+          <label>DARI TANGGAL</label>
+          <button type="button" class="date-trigger" id="fltFromBtn" onclick="openCalPopover(this, 'fltFrom')">Semua</button>
+          <input type="hidden" id="fltFrom" />
+        </div>
+        <div style="width:170px;">
+          <label>SAMPAI TANGGAL</label>
+          <button type="button" class="date-trigger" id="fltToBtn" onclick="openCalPopover(this, 'fltTo')">Semua</button>
+          <input type="hidden" id="fltTo" />
+        </div>
+        <div style="width:160px;">
+          <label>TIPE</label>
+          <select id="fltType" onchange="renderArchive()">
+            <option value="ALL">Semua Tipe</option>
+            <option value="Outgoing">Outgoing</option>
+            <option value="Grocery">Grocery</option>
+          </select>
+        </div>
+        <button type="button" class="btn" onclick="resetDateFilters()">Reset Tanggal</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th>
+              <th>TIPE</th>
+              <th>ITEM</th>
+              <th class="num">AMOUNT</th>
+              <th class="num">FORMULA &amp; SUBTOTAL</th>
+              <th>STATUS</th>
+              <th style="text-align:right;">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="archiveBody"></tbody>
+        </table>
+      </div>
+
+      <div class="usage-box">
+        <div class="usage-head">
+          <div>
+            <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.35rem;">Pemakaian per Item (Jangka Waktu Terpilih)</strong>
+            <div style="font-size:11px; color:var(--muted);" id="usageRangeLabel">Rentang: Semua tanggal</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ITEM</th>
+                <th class="num">OUTGOING (TERPAKAI)</th>
+                <th class="num">GROCERY (MASUK)</th>
+                <th class="num">NET STOK</th>
+                <th class="num">TOTAL BELANJA (RP)</th>
+              </tr>
+            </thead>
+            <tbody id="usageBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUPERMARKET GROCERY CHECKLIST -->
+    <section id="tab-checklist" class="card hidden">
+      <div class="progress-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong id="checkProgressLabel">Progres Belanja: 0/0 item masuk troli</strong>
+          <span class="amt-preview" id="checkEstTotal">Estimasi: Rp 0</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="checkProgressBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="toolbar">
+        <div style="flex:1; min-width:200px;">
+          <label>TAMBAH ITEM BELANJA SUPERMARKET</label>
+          <input id="chkNameInput" list="pantryDatalist" type="text" placeholder="Ketik atau pilih item dari Pantry..." />
+          <datalist id="pantryDatalist"></datalist>
+        </div>
+        <div style="width:140px;">
+          <label>QTY</label>
+          <input id="chkQtyInput" type="number" step="any" min="0.1" value="1" oninput="updateNumberAssist('chkQtyInput','chkQtyAssist','qty')" />
+          <div class="num-assist" id="chkQtyAssist"></div>
+        </div>
+        <div style="width:155px;">
+          <label>LORONG / KATEGORI</label>
+          <input id="chkCatInput" type="text" placeholder="Otomatis dari Pantry" />
+        </div>
+        <button type="button" class="btn btn-terra" onclick="addChecklistItem()">+ Tambah</button>
+        <button type="button" class="btn btn-orange" onclick="importLowStockChecklist()">Auto Isi Low/Out Stock</button>
+        <button type="button" class="btn" onclick="clearCheckedChecklist()">Hapus Tercendang</button>
+      </div>
+      <div id="checklistContainer"></div>
+    </section>
+  </div>
+
+  <!-- STICKY SUMMARY BAR -->
+  <div class="sticky-bar" id="stickyBar">
+    <div class="sticky-meta" id="stickySummary">Antrean: 0 • Checklist: 0/0</div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-sm btn-orange" onclick="openMoveModal('grocery')">+ Grocery</button>
+      <button type="button" class="btn btn-sm btn-sage" onclick="syncToSheet()">Sync Sheet</button>
+    </div>
+  </div>
+
+  <!-- POP-UP 1 & 2: OUTGOING LIST / GROCERY LIST -->
+  <div class="modal-bg" id="moveModal" onclick="if(event.target===this)closeMoveModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.06em;" id="moveSub">MENGURANGI STOK PANTRY</div>
+          <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.45rem;" id="moveTitle">Outgoing List</strong>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeMoveModal()">✕</button>
+      </div>
+      <form onsubmit="submitMove(event)">
+        <div class="field">
+          <label>Cari &amp; Pilih Item (dari Pantry)</label>
+          <input type="text" id="mItemSearch" placeholder="Ketik untuk mencari item..." oninput="filterModalItems()" style="margin-bottom:6px;" />
+          <select id="mItem" onchange="onItemPick()" required></select>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;" id="mStockHint">Sisa stok: —</div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Tanggal</label>
+            <button type="button" class="date-trigger" id="mDateBtn" onclick="openCalPopover(this, 'mDate')">—</button>
+            <input type="hidden" id="mDate" required />
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label>Qty / Berat</label>
+              <select id="mUnitConv" onchange="onItemPick()" style="width:auto; padding:2px 7px; font-size:10.5px;">
+                <option value="base">Satuan Item</option>
+                <option value="g_to_kg">g → kg (÷1000)</option>
+                <option value="kg_to_g">kg → g (×1000)</option>
+                <option value="ml_to_l">ml → L (÷1000)</option>
+                <option value="l_to_ml">L → ml (×1000)</option>
+              </select>
+            </div>
+            <input type="number" id="mQty" step="any" min="0.001" placeholder="1 atau 766" oninput="onItemPick(); updateNumberAssist('mQty','mQtyAssist','qty')" required />
+            <div class="num-assist" id="mQtyAssist"></div>
+          </div>
+        </div>
+
+        <div class="field" id="groceryPriceField">
+          <div class="label-row">
+            <label>Harga / Formula (Archive)</label>
+            <button type="button" class="numpad-btn" onclick="openNumpad('mPrice')">Numpad</button>
+          </div>
+          <input type="text" id="mPrice" inputmode="text" placeholder="e.g. 29900 atau =(0.766*95000)" oninput="onFormulaInput('mPrice','pricePreview')" />
+          <div class="num-assist" id="pricePreview"></div>
+          <div class="amt-helper">
+            <div class="amt-chips">
+              <button type="button" class="amt-chip" onclick="addFormulaChip('mPrice','pricePreview',10000)">+10rb</button>
+              <button type="button" class="amt-chip" onclick="addFormulaChip('mPrice','pricePreview',50000)">+50rb</button>
+              <button type="button" class="amt-chip" onclick="addFormulaChip('mPrice','pricePreview',100000)">+100rb</button>
+              <button type="button" class="amt-chip" onclick="clearFormula('mPrice','pricePreview')">Clear</button>
+            </div>
+          </div>
+          <div class="amt-helper" style="margin-top:6px;">
+            <span style="font-size:10.5px; color:var(--muted);" id="lastPriceHint">Harga terakhir: —</span>
+            <div class="amt-chips">
+              <button type="button" class="amt-chip" id="btnUseLastPrice" onclick="useLastPriceFormula()">Pakai Histori</button>
+              <button type="button" class="amt-chip" onclick="applyWeightFormula()">×harga/kg</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" onclick="closeMoveModal()">Batal</button>
+          <button type="submit" class="btn btn-terra" id="btnMoveSave">Simpan ke Antrean</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- QUICK PASTE STRUK -->
+  <div class="modal-bg" id="pasteModal" onclick="if(event.target===this)closeQuickPaste()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.06em;">BATCH INPUT</div>
+          <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.45rem;">Paste Struk / Daftar Belanja</strong>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeQuickPaste()">✕</button>
+      </div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">Satu baris satu item: <code>Nama Item | qty | =(0.766*95000)</code></p>
+      <textarea id="pasteArea" rows="6" placeholder="Daging Sapi | 0.766 | =(0.766*95000)&#10;Telur Ayam | 1 | 29500"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button type="button" class="btn" onclick="closeQuickPaste()">Batal</button>
+        <button type="button" class="btn btn-terra" onclick="applyQuickPaste()">Masukkan ke Antrean</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PANTRY ITEM -->
+  <div class="modal-bg" id="editPantryModal" onclick="if(event.target===this)closeEditPantry()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.45rem;">Edit Pantry Item</strong>
+        <button type="button" class="btn btn-sm" onclick="closeEditPantry()">✕</button>
+      </div>
+      <form onsubmit="saveEditPantry(event)">
+        <input type="hidden" id="epIndex" />
+        <div class="field"><label>Nama Item</label><input type="text" id="epName" required /></div>
+        <div class="grid-2">
+          <div class="field"><label>Category</label><input type="text" id="epCategory" /></div>
+          <div class="field"><label>Unit</label><input type="text" id="epUnit" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <div class="label-row">
+              <label>Sisa Stok</label>
+              <button type="button" class="numpad-btn" onclick="openNumpad('epAmount')">Numpad</button>
+            </div>
+            <input type="number" id="epAmount" step="any" min="0" oninput="updateNumberAssist('epAmount','epAmountAssist','qty')" required />
+            <div class="num-assist" id="epAmountAssist"></div>
+          </div>
+          <div class="field">
+            <label>Expiry Date</label>
+            <button type="button" class="date-trigger" id="epExpiryBtn" onclick="openCalPopover(this, 'epExpiry')">—</button>
+            <input type="hidden" id="epExpiry" />
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label>Harga / Formula Penyesuaian</label>
+            <button type="button" class="numpad-btn" onclick="openNumpad('epPrice')">Numpad</button>
+          </div>
+          <input type="text" id="epPrice" inputmode="text" oninput="onFormulaInput('epPrice','epPricePreview')" />
+          <div class="num-assist" id="epPricePreview"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" onclick="closeEditPantry()">Batal</button>
+          <button type="submit" class="btn btn-sage">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ARCHIVE / ANTREAN -->
+  <div class="modal-bg" id="editArchiveModal" onclick="if(event.target===this)closeEditArchive()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.45rem;">Edit Riwayat / Antrean</strong>
+        <button type="button" class="btn btn-sm" onclick="closeEditArchive()">✕</button>
+      </div>
+      <form onsubmit="saveEditArchive(event)">
+        <input type="hidden" id="eaSource" />
+        <input type="hidden" id="eaIndex" />
+        <div class="field"><label>Item</label><input type="text" id="eaItem" required /></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Date</label>
+            <button type="button" class="date-trigger" id="eaDateBtn" onclick="openCalPopover(this, 'eaDate')">—</button>
+            <input type="hidden" id="eaDate" required />
+          </div>
+          <div class="field">
+            <label>Amount</label>
+            <input type="number" id="eaAmount" step="any" min="0.001" oninput="updateNumberAssist('eaAmount','eaAmountAssist','qty')" required />
+            <div class="num-assist" id="eaAmountAssist"></div>
+          </div>
+        </div>
+        <div class="field" id="eaPriceWrap">
+          <div class="label-row">
+            <label>Price / Formula (Archive)</label>
+            <button type="button" class="numpad-btn" onclick="openNumpad('eaPrice')">Numpad</button>
+          </div>
+          <input type="text" id="eaPrice" inputmode="text" oninput="onFormulaInput('eaPrice','eaPricePreview')" />
+          <div class="num-assist" id="eaPricePreview"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn" onclick="closeEditArchive()">Batal</button>
+          <button type="submit" class="btn btn-terra">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NUMPAD MODAL -->
+  <div class="modal-bg numpad-layer" id="numpadModal" onclick="if(event.target===this)closeNumpad()">
+    <div class="modal numpad-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div>
+          <div style="font-size:10px; font-weight:700; color:var(--muted); letter-spacing:0.06em;">INPUT FORMULA / ANGKA</div>
+          <strong style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.35rem;">Numpad</strong>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeNumpad()">✕</button>
+      </div>
+      <div class="np-display">
+        <div class="np-val" id="npDisplay">0</div>
+        <div class="np-grouped" id="npGrouped">Spasi per 3 digit: 0</div>
+        <div class="np-sub" id="npShort">Rp 0 • 0 digit</div>
+      </div>
+      <div class="np-warn" id="npWarn"></div>
+      <div class="np-ops">
+        <button type="button" class="np-op" onclick="npAppend('(')">(</button>
+        <button type="button" class="np-op" onclick="npAppend(')')">)</button>
+        <button type="button" class="np-op" onclick="npAppend('+')">+</button>
+        <button type="button" class="np-op" onclick="npAppend('-')">-</button>
+        <button type="button" class="np-op" onclick="npAppend('*')">×</button>
+        <button type="button" class="np-op" onclick="npAppend('/')">÷</button>
+        <button type="button" class="np-op" onclick="npAppend('.')">.</button>
+      </div>
+      <div class="np-grid">
+        <button type="button" class="np-key" onclick="npAppend('1')">1</button>
+        <button type="button" class="np-key" onclick="npAppend('2')">2</button>
+        <button type="button" class="np-key" onclick="npAppend('3')">3</button>
+        <button type="button" class="np-key" onclick="npAppend('4')">4</button>
+        <button type="button" class="np-key" onclick="npAppend('5')">5</button>
+        <button type="button" class="np-key" onclick="npAppend('6')">6</button>
+        <button type="button" class="np-key" onclick="npAppend('7')">7</button>
+        <button type="button" class="np-key" onclick="npAppend('8')">8</button>
+        <button type="button" class="np-key" onclick="npAppend('9')">9</button>
+        <button type="button" class="np-key" onclick="npAppend('00')">00</button>
+        <button type="button" class="np-key" onclick="npAppend('0')">0</button>
+        <button type="button" class="np-key" onclick="npAppend('000')">000</button>
+      </div>
+      <div class="np-actions">
+        <button type="button" class="btn" onclick="npClear()">Clear</button>
+        <button type="button" class="btn" onclick="npBackspace()">⌫</button>
+        <button type="button" class="btn btn-sage" onclick="npApply()">Pakai</button>
+      </div>
+      <button type="button" class="btn btn-terra" id="npSaveNextBtn" style="width:100%; margin-top:8px;" onclick="npSaveAndNext()">Simpan &amp; Lanjut</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM DATE POPOVER -->
+  <div class="cal-popover" id="calPopover">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <button type="button" class="icon-btn" onclick="shiftPopMonth(-1)">‹</button>
+      <strong id="popMonthLabel"></strong>
+      <button type="button" class="icon-btn" onclick="shiftPopMonth(1)">›</button>
+    </div>
+    <div class="cal-grid" style="color:var(--muted); font-weight:700; margin-bottom:3px;">
+      <span>M</span><span>S</span><span>S</span><span>R</span><span>K</span><span>J</span><span>S</span>
+    </div>
+    <div class="cal-grid" id="popDays"></div>
+  </div>
+
+  <div class="toast hidden" id="toast">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo hidden" id="toastUndoBtn" onclick="undoLastQueue()">Undo</button>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxqeqNaBFDAWq_0_62C5sysixjUJsbmhDxh17EJzWtdK3yzwKABeXDUEaZMlXC7YwU1PQ/exec";
+    const QUEUE_KEY = "pantry_studio_queue_v1";
+    const CACHE_KEY = "pantry_studio_cache_v1";
+    const CHECKLIST_KEY = "pantry_studio_checklist_v1";
+    const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+    let pantryItems = [];
+    let archiveRows = [];
+    let pendingQueue = loadJson(QUEUE_KEY, []);
+    let checklistItems = loadJson(CHECKLIST_KEY, []);
+    let activeMode = "outgoing";
+    let isCompactView = window.innerWidth <= 680;
+    let calTargetId = "mDate";
+    let popYear = 2026, popMonth = 11;
+    let npTargetId = "mPrice";
+    let npExpr = "";
+    let lastUndoSnapshot = null;
+    let toastTimer = null;
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
+    function groupExprDigits(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "0";
+      return s.replace(/\d+(?:\.\d+)?/g, (num) => {
+        const [intPart, decPart] = num.split(".");
+        const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        return decPart !== undefined ? `${groupedInt}.${decPart}` : groupedInt;
+      });
+    }
+    function formatShort(n) {
+      const abs = Math.abs(Number(n || 0));
+      if (abs >= 1e9) return `Rp ${fmtNum(n)} • ${(n / 1e9).toFixed(2)} M`;
+      if (abs >= 1e6) return `Rp ${fmtNum(n)} • ${(n / 1e6).toFixed(2)} jt`;
+      if (abs >= 1e3) return `Rp ${fmtNum(n)} • ${Math.round(n / 1e3)} rb`;
+      return `Rp ${fmtNum(n)}`;
+    }
+    function buildAssistHtml(raw, kind = "price") {
+      const val = kind === "price" ? evalFormula(raw) : Number(raw || 0);
+      const cleanDigits = String(Math.round(Math.abs(val))).replace(/\D/g, "");
+      const digitCount = raw ? String(raw).replace(/\D/g, "").length : 0;
+      const longZeroWarn = digitCount >= 7 && /0{3,}$/.test(String(raw).trim());
+      const grouped = groupExprDigits(raw);
+      const mainLabel = kind === "price" ? formatShort(val) : `${fmtNum(val)} unit`;
+      return `
+        <span class="num-main">${mainLabel}</span>
+        <span class="num-meta">
+          <span class="digit-chip">${grouped}</span>
+          <span class="digit-chip ${longZeroWarn ? "warn" : ""}">${digitCount || cleanDigits.length} digit</span>
+        </span>
+      `;
+    }
+    function updateNumberAssist(inputId, assistId, kind = "price") {
+      const el = document.getElementById(inputId);
+      const box = document.getElementById(assistId);
+      if (!el || !box) return;
+      box.innerHTML = buildAssistHtml(el.value, kind);
+    }
+
+    function toProperCasePreserveParens(str) {
+      return String(str || "").trim().replace(/\S+/g, (tok) => {
+        if (/^\(.*\)$/.test(tok)) return tok;
+        const m = tok.match(/^(\(*)([^(]+?)(\)*)$/);
+        if (!m) return tok;
+        const body = m[2].toLowerCase().replace(/(^|[-/])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+        return m[1] + body + m[3];
+      });
+    }
+    function todayIso() {
+      const t = new Date();
+      return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+    }
+    function formatIsoLabel(iso) {
+      if (!iso) return "Semua";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(iso);
+      return `${Number(m[3])} ${MONTHS_SHORT[Number(m[2])-1]} ${m[1]}`;
+    }
+    function parseDateToIso(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const idx = MONTHS_SHORT.findIndex(x => new RegExp(`\\b${x}\\b`, "i").test(s));
+      const dMatch = s.match(/\b(\d{1,2})\b/);
+      const yMatch = s.match(/\b(20\d{2})\b/);
+      if (idx >= 0 && dMatch && yMatch) return `${yMatch[1]}-${String(idx+1).padStart(2,"0")}-${String(dMatch[1]).padStart(2,"0")}`;
+      return "";
+    }
+    function expiryInfo(expStr) {
+      const iso = parseDateToIso(expStr);
+      if (!iso) return null;
+      const [y, m, d] = iso.split("-").map(Number);
+      const t = new Date();
+      const todayMid = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+      const expMid = new Date(y, m - 1, d).getTime();
+      const diff = Math.round((expMid - todayMid) / 86400000);
+      if (diff < 0) return { label: `Lewat ${Math.abs(diff)}h`, urgent: true };
+      if (diff <= 7) return { label: `H-${diff}`, urgent: true };
+      return null;
+    }
+    function loadJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch { return fallback; } }
+    function saveQueue() {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(pendingQueue));
+      document.getElementById("queueBadge").textContent = pendingQueue.length ? `(${pendingQueue.length})` : "";
+      document.getElementById("kpiPending").textContent = pendingQueue.length;
+      updateStickyBar();
+    }
+    function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify({ pantryItems, archiveRows })); }
+    function saveChecklist() { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistItems)); updateStickyBar(); }
+
+    function showToast(msg, canUndo = false) {
+      clearTimeout(toastTimer);
+      document.getElementById("toastText").textContent = msg;
+      document.getElementById("toastUndoBtn").classList.toggle("hidden", !canUndo);
+      document.getElementById("toast").classList.remove("hidden");
+      toastTimer = setTimeout(() => document.getElementById("toast").classList.add("hidden"), canUndo ? 5000 : 2600);
+    }
+    function undoLastQueue() {
+      if (!lastUndoSnapshot) return;
+      pantryItems = lastUndoSnapshot.pantryItems;
+      pendingQueue = lastUndoSnapshot.pendingQueue;
+      lastUndoSnapshot = null;
+      saveQueue(); saveCache(); renderPantry(); renderArchive(); onItemPick();
+      document.getElementById("toast").classList.add("hidden");
+      showToast("Transaksi dibatalkan");
+    }
+
+    function checkParens(expr) {
+      let depth = 0;
+      for (const ch of expr) {
+        if (ch === "(") depth++;
+        else if (ch === ")") { depth--; if (depth < 0) return "Kurung ')' berlebih"; }
+      }
+      return depth > 0 ? `Kurung '(' belum ditutup (${depth})` : "";
+    }
+    function evalFormula(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return 0;
+      const expr = (s.startsWith("=") ? s.slice(1) : s).replace(/×/g, "*").replace(/÷/g, "/").replace(/(\d),(\d)/g, "$1.$2").replace(/\s+/g, "");
+      if (!/^[0-9+\-*/().]+$/.test(expr) || checkParens(expr)) return 0;
+      try {
+        const val = Function(`"use strict"; return (${expr});`)();
+        return typeof val === "number" && isFinite(val) ? val : 0;
+      } catch { return 0; }
+    }
+    function toArchiveFormula(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const norm = s.replace(/×/g, "*").replace(/÷/g, "/").replace(/(\d),(\d)/g, "$1.$2");
+      if (norm.startsWith("=")) return norm;
+      const num = evalFormula(norm);
+      return /[+\-*/()]/.test(norm) ? `=${norm}` : (num ? `=${num}` : "");
+    }
+    function onFormulaInput(id, previewId) {
+      const el = document.getElementById(id);
+      const box = document.getElementById(previewId);
+      if (box) box.innerHTML = buildAssistHtml(el.value, "price");
+    }
+    function addFormulaChip(id, previewId, delta) {
+      const el = document.getElementById(id);
+      el.value = String(evalFormula(el.value) + delta);
+      onFormulaInput(id, previewId);
+    }
+    function clearFormula(id, previewId) {
+      document.getElementById(id).value = "";
+      onFormulaInput(id, previewId);
+    }
+    function applyWeightFormula() {
+      const qty = getConvertedQty();
+      const base = evalFormula(document.getElementById("mPrice").value) || 0;
+      document.getElementById("mPrice").value = `=(${qty || 1}*${base})`;
+      onFormulaInput("mPrice", "pricePreview");
+    }
+
+    function renderNumpad() {
+      document.getElementById("npDisplay").textContent = npExpr || "0";
+      document.getElementById("npGrouped").textContent = `Spasi per 3 digit: ${groupExprDigits(npExpr)}`;
+      const digits = (npExpr || "").replace(/\D/g, "").length;
+      document.getElementById("npShort").textContent = `${formatShort(evalFormula(npExpr))} • ${digits} digit`;
+      document.getElementById("npWarn").textContent = checkParens(npExpr);
+    }
+    function openNumpad(targetId) {
+      npTargetId = targetId;
+      npExpr = String(document.getElementById(targetId).value || "").trim();
+      document.getElementById("npSaveNextBtn").classList.toggle("hidden", targetId !== "mPrice");
+      renderNumpad();
+      document.getElementById("numpadModal").classList.add("open");
+    }
+    function closeNumpad() { document.getElementById("numpadModal").classList.remove("open"); }
+    function npAppend(ch) {
+      if (!npExpr && /^0+$/.test(ch)) return;
+      if (ch === "." && /\.\d*$/.test(npExpr.split(/[+\-*/()]/).pop() || "")) return;
+      npExpr = (npExpr + ch).slice(0, 56);
+      renderNumpad();
+    }
+    function npBackspace() { npExpr = npExpr.slice(0, -1); renderNumpad(); }
+    function npClear() { npExpr = ""; renderNumpad(); }
+    function npApply() {
+      const warn = checkParens(npExpr);
+      if (warn) { document.getElementById("npWarn").textContent = warn; return; }
+      const map = {
+        mPrice: ["pricePreview", "price"],
+        epPrice: ["epPricePreview", "price"],
+        eaPrice: ["eaPricePreview", "price"],
+        mQty: ["mQtyAssist", "qty"],
+        epAmount: ["epAmountAssist", "qty"],
+        eaAmount: ["eaAmountAssist", "qty"]
+      };
+      const el = document.getElementById(npTargetId);
+      const info = map[npTargetId] || ["pricePreview", "price"];
+      if (el.type === "number") el.value = String(evalFormula(npExpr) || 0);
+      else el.value = npExpr;
+      updateNumberAssist(npTargetId, info[0], info[1]);
+      closeNumpad();
+    }
+    function npSaveAndNext() {
+      if (checkParens(npExpr)) { document.getElementById("npWarn").textContent = checkParens(npExpr); return; }
+      npApply();
+      if (queueMovement(true)) { npExpr = ""; renderNumpad(); }
+    }
+
+    function setDateField(id, iso) {
+      document.getElementById(id).value = iso || "";
+      const btnMap = { mDate: "mDateBtn", epExpiry: "epExpiryBtn", eaDate: "eaDateBtn", fltFrom: "fltFromBtn", fltTo: "fltToBtn" };
+      const btn = document.getElementById(btnMap[id]);
+      if (btn) btn.textContent = formatIsoLabel(iso);
+      if (id === "fltFrom" || id === "fltTo") renderArchive();
+    }
+    function openCalPopover(btn, targetId) {
+      calTargetId = targetId;
+      const cur = parseDateToIso(document.getElementById(targetId).value) || todayIso();
+      const [y, m] = cur.split("-").map(Number);
+      popYear = y; popMonth = m - 1;
+      renderPopCalendar();
+      const pop = document.getElementById("calPopover");
+      const r = btn.getBoundingClientRect();
+      pop.style.left = Math.min(window.innerWidth - 276, Math.max(8, r.left)) + "px";
+      pop.style.top = Math.min(window.innerHeight - 255, r.bottom + 5) + "px";
+      pop.classList.add("open");
+    }
+    function shiftPopMonth(d) {
+      popMonth += d;
+      if (popMonth < 0) { popMonth = 11; popYear--; }
+      if (popMonth > 11) { popMonth = 0; popYear++; }
+      renderPopCalendar();
+    }
+    function renderPopCalendar() {
+      document.getElementById("popMonthLabel").textContent = `${MONTHS_SHORT[popMonth]} ${popYear}`;
+      const first = (new Date(popYear, popMonth, 1).getDay() + 6) % 7;
+      const total = new Date(popYear, popMonth + 1, 0).getDate();
+      const active = parseDateToIso(document.getElementById(calTargetId).value);
+      let html = "";
+      for (let i = 0; i < first; i++) html += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= total; d++) {
+        const iso = `${popYear}-${String(popMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        html += `<button type="button" class="cal-day ${iso === active ? "selected" : ""}" onclick="pickCalDate('${iso}')">${d}</button>`;
+      }
+      document.getElementById("popDays").innerHTML = html;
+    }
+    function pickCalDate(iso) { setDateField(calTargetId, iso); document.getElementById("calPopover").classList.remove("open"); }
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("calPopover");
+      if (pop.classList.contains("open") && !pop.contains(e.target) && !e.target.closest(".date-trigger")) pop.classList.remove("open");
+    });
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-pantry").classList.toggle("hidden", name !== "pantry");
+      document.getElementById("tab-archive").classList.toggle("hidden", name !== "archive");
+      document.getElementById("tab-checklist").classList.toggle("hidden", name !== "checklist");
+      if (name === "archive") renderArchive();
+      if (name === "checklist") { renderChecklist(); updateNumberAssist("chkQtyInput","chkQtyAssist","qty"); }
+    }
+    function toggleCompactView() {
+      isCompactView = !isCompactView;
+      document.getElementById("compactToggleBtn").textContent = isCompactView ? "Mode: Kartu" : "Mode: Tabel";
+      renderPantry();
+    }
+
+    function stockStatus(amt, wanted) {
+      const a = Number(amt || 0);
+      if (a <= 0) return { label: "Out Of Stock", cls: "b-out" };
+      if (wanted && a <= Number(wanted)) return { label: "Low Stock", cls: "b-low" };
+      return { label: "In Stock", cls: "b-in" };
+    }
+    function populateFiltersAndDatalist() {
+      const sel = document.getElementById("filterCat");
+      const cur = sel.value;
+      const cats = [...new Set(pantryItems.map(i => i.category).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">Semua Kategori</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (cats.includes(cur)) sel.value = cur;
+      document.getElementById("pantryDatalist").innerHTML = pantryItems.map(i => `<option value="${i.name}"></option>`).join("");
+    }
+    function renderPantry() {
+      let inCnt = 0, lowCnt = 0, outCnt = 0, expCnt = 0;
+      pantryItems.forEach(it => {
+        const st = stockStatus(it.amount, it.wantedStock).label;
+        if (st === "In Stock") inCnt++; else if (st === "Low Stock") lowCnt++; else outCnt++;
+        if (expiryInfo(it.expiryDate)?.urgent) expCnt++;
+      });
+      document.getElementById("kpiTotal").textContent = fmtNum(pantryItems.length);
+      document.getElementById("kpiIn").textContent = fmtNum(inCnt);
+      document.getElementById("kpiLow").textContent = fmtNum(lowCnt);
+      document.getElementById("kpiOut").textContent = fmtNum(outCnt);
+      document.getElementById("kpiExp").textContent = fmtNum(expCnt);
+      document.getElementById("kpiPending").textContent = fmtNum(pendingQueue.length);
+
+      const q = (document.getElementById("searchPantry").value || "").trim().toLowerCase();
+      const cat = document.getElementById("filterCat").value;
+      const stFilter = document.getElementById("filterStock").value;
+
+      const rows = pantryItems.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+        const s = stockStatus(item.amount, item.wantedStock).label;
+        const expUrgent = !!expiryInfo(item.expiryDate)?.urgent;
+        if (q && !String(item.name || "").toLowerCase().includes(q)) return false;
+        if (cat !== "ALL" && item.category !== cat) return false;
+        if (stFilter === "Expiring") return expUrgent;
+        if (stFilter !== "ALL" && s !== stFilter) return false;
+        return true;
+      });
+
+      document.getElementById("pantryTableWrap").classList.toggle("hidden", isCompactView);
+      document.getElementById("pantryCompactGrid").classList.toggle("hidden", !isCompactView);
+
+      if (!isCompactView) {
+        document.getElementById("pantryBody").innerHTML = rows.length ? rows.map(({ item, idx }) => {
+          const s = stockStatus(item.amount, item.wantedStock);
+          const exp = expiryInfo(item.expiryDate);
+          const target = Math.max(Number(item.wantedStock || 0), Number(item.amount || 0), 1);
+          const pct = Math.min(100, Math.round((Number(item.amount || 0) / target) * 100));
+          const barColor = s.label === "Out Of Stock" ? "var(--terra)" : (s.label === "Low Stock" ? "var(--orange)" : "var(--sage)");
+          return `<tr>
+            <td><strong>${item.name}</strong></td>
+            <td>${item.category || "—"}</td>
+            <td>${item.unit || "—"}</td>
+            <td class="num">${fmtNum(item.amount)}<div class="stock-bar-wrap"><div class="stock-bar" style="width:${pct}%;background:${barColor}"></div></div></td>
+            <td><span class="badge ${s.cls}">${s.label}</span></td>
+            <td>${item.expiryDate || "—"}${exp ? `<span class="badge b-exp">${exp.label}</span>` : ""}</td>
+            <td><div class="row-actions">
+              <button type="button" class="btn btn-sm btn-caramel" onclick="openMoveModal('outgoing', ${idx})">− Out</button>
+              <button type="button" class="btn btn-sm btn-terra" onclick="openMoveModal('grocery', ${idx})">+ In</button>
+              <button type="button" class="btn btn-sm" onclick="openEditPantry(${idx})">Edit</button>
+            </div></td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data Pantry.</td></tr>`;
+      } else {
+        document.getElementById("pantryCompactGrid").innerHTML = rows.length ? rows.map(({ item, idx }) => {
+          const s = stockStatus(item.amount, item.wantedStock);
+          const exp = expiryInfo(item.expiryDate);
+          return `<div class="compact-card">
+            <div class="compact-top">
+              <div><strong>${item.name}</strong><div class="check-meta">${item.category || "Umum"} • ${item.expiryDate || "No Exp"}${exp ? ` (${exp.label})` : ""}</div></div>
+              <span class="badge ${s.cls}">${s.label}</span>
+            </div>
+            <div class="compact-bot">
+              <strong>${fmtNum(item.amount)} ${item.unit || ""}</strong>
+              <div class="row-actions">
+                <button type="button" class="btn btn-sm btn-caramel" onclick="openMoveModal('outgoing', ${idx})">− Out</button>
+                <button type="button" class="btn btn-sm btn-terra" onclick="openMoveModal('grocery', ${idx})">+ In</button>
+                <button type="button" class="btn btn-sm" onclick="openEditPantry(${idx})">Edit</button>
+              </div>
+            </div>
+          </div>`;
+        }).join("") : `<div style="color:var(--muted);">Tidak ada item cocok.</div>`;
+      }
+    }
+
+    function findLastPriceInfo(itemName, qty) {
+      const key = String(itemName || "").trim().toLowerCase();
+      const rows = [...pendingQueue, ...archiveRows].filter(r => {
+        const typ = r.type || (r.mode === "outgoing" ? "Outgoing" : "Grocery");
+        return !/outgoing/i.test(typ) && String(r.item || "").trim().toLowerCase() === key;
+      });
+      if (!rows.length) return null;
+      const last = rows[0];
+      const val = Number(last.price || evalFormula(last.priceFormula) || 0);
+      const lastQty = Number(last.amount || 1) || 1;
+      const unitRate = val / lastQty;
+      return { val, lastQty, unitRate, suggestedFormula: qty > 0 ? `=(${qty}*${Math.round(unitRate)})` : last.priceFormula || `=${val}` };
+    }
+
+    function getConvertedQty() {
+      const raw = Number(document.getElementById("mQty").value || 0);
+      const conv = document.getElementById("mUnitConv").value;
+      if (conv === "g_to_kg" || conv === "ml_to_l") return raw / 1000;
+      if (conv === "kg_to_g" || conv === "l_to_ml") return raw * 1000;
+      return raw;
+    }
+    function filterModalItems(preferredIdx = null) {
+      const q = (document.getElementById("mItemSearch").value || "").trim().toLowerCase();
+      const sel = document.getElementById("mItem");
+      const matches = pantryItems.map((it, idx) => ({ it, idx })).filter(({ it }) => !q || String(it.name || "").toLowerCase().includes(q) || String(it.category || "").toLowerCase().includes(q));
+      sel.innerHTML = matches.length ? matches.map(({ it, idx }) => `<option value="${idx}">${it.name} (${it.unit || "unit"})</option>`).join("") : `<option value="">Tidak ada item cocok</option>`;
+      if (preferredIdx !== null && matches.some(m => m.idx === preferredIdx)) sel.value = String(preferredIdx);
+      onItemPick();
+    }
+    function onItemPick() {
+      const val = document.getElementById("mItem").value;
+      const it = val !== "" ? pantryItems[Number(val)] : null;
+      const qtyConv = getConvertedQty();
+      document.getElementById("mStockHint").textContent = it ? `Sisa stok: ${fmtNum(it.amount)} ${it.unit || ""} • Masuk/Keluar: ${fmtNum(qtyConv)} ${it.unit || ""}` : "Sisa stok: —";
+      const hist = it ? findLastPriceInfo(it.name, qtyConv) : null;
+      document.getElementById("lastPriceHint").textContent = hist ? `Terakhir: Rp ${fmtNum(Math.round(hist.unitRate))}/${it.unit || "unit"}` : "Harga terakhir: —";
+      document.getElementById("btnUseLastPrice").classList.toggle("hidden", !hist);
+    }
+    function useLastPriceFormula() {
+      const val = document.getElementById("mItem").value;
+      const it = val !== "" ? pantryItems[Number(val)] : null;
+      if (!it) return;
+      const hist = findLastPriceInfo(it.name, getConvertedQty());
+      if (!hist) return;
+      document.getElementById("mPrice").value = hist.suggestedFormula;
+      onFormulaInput("mPrice", "pricePreview");
+    }
+    function openMoveModal(mode, preselectIdx = null, prefillName = "", prefillQty = "") {
+      activeMode = mode;
+      const isOut = mode === "outgoing";
+      document.getElementById("moveTitle").textContent = isOut ? "Outgoing List" : "Grocery List";
+      document.getElementById("moveSub").textContent = isOut ? "MENGURANGI STOK PANTRY" : "MENAMBAH STOK PANTRY + FORMULA ARCHIVE";
+      document.getElementById("groceryPriceField").classList.toggle("hidden", isOut);
+      document.getElementById("btnMoveSave").className = isOut ? "btn btn-caramel" : "btn btn-terra";
+      setDateField("mDate", todayIso());
+      document.getElementById("mUnitConv").value = "base";
+      document.getElementById("mItemSearch").value = prefillName || "";
+      filterModalItems(preselectIdx);
+      document.getElementById("mQty").value = prefillQty || "";
+      updateNumberAssist("mQty", "mQtyAssist", "qty");
+      clearFormula("mPrice", "pricePreview");
+      document.getElementById("moveModal").classList.add("open");
+    }
+    function closeMoveModal() { closeNumpad(); document.getElementById("moveModal").classList.remove("open"); }
+
+    function queueMovement(keepOpen = false) {
+      const val = document.getElementById("mItem").value;
+      if (val === "") { showToast("Pilih item terlebih dahulu"); return false; }
+      const it = pantryItems[Number(val)];
+      const qty = getConvertedQty();
+      if (qty <= 0) { showToast("Masukkan Qty / Berat"); return false; }
+
+      lastUndoSnapshot = { pantryItems: JSON.parse(JSON.stringify(pantryItems)), pendingQueue: JSON.parse(JSON.stringify(pendingQueue)) };
+      const isOut = activeMode === "outgoing";
+      const rawPrice = isOut ? "" : document.getElementById("mPrice").value;
+      const priceValue = isOut ? 0 : evalFormula(rawPrice);
+      const priceFormula = isOut ? "" : toArchiveFormula(rawPrice);
+      const date = document.getElementById("mDate").value || todayIso();
+
+      it.amount = Math.max(0, Math.round((Number(it.amount || 0) + (isOut ? -qty : qty)) * 1000) / 1000);
+      pendingQueue.unshift({ action: activeMode, mode: activeMode, type: isOut ? "Outgoing" : "Grocery", item: it.name, amount: qty, price: priceValue, priceFormula, date });
+      saveQueue(); saveCache(); renderPantry(); renderArchive(); onItemPick();
+      document.getElementById("mQty").value = "";
+      updateNumberAssist("mQty", "mQtyAssist", "qty");
+      clearFormula("mPrice", "pricePreview");
+      if (!keepOpen) closeMoveModal();
+      showToast(`${isOut ? "Outgoing" : "Grocery"} masuk antrean`, true);
+      return true;
+    }
+    function submitMove(e) { e.preventDefault(); queueMovement(false); }
+
+    function openQuickPaste() { document.getElementById("pasteModal").classList.add("open"); }
+    function closeQuickPaste() { document.getElementById("pasteModal").classList.remove("open"); }
+    function applyQuickPaste() {
+      const lines = document.getElementById("pasteArea").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      lastUndoSnapshot = { pantryItems: JSON.parse(JSON.stringify(pantryItems)), pendingQueue: JSON.parse(JSON.stringify(pendingQueue)) };
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const name = toProperCasePreserveParens(parts[0] || "");
+        const qty = Number(parts[1] || 1) || 1;
+        const rawP = parts[2] || "";
+        if (!name) return;
+        let it = pantryItems.find(x => x.name.toLowerCase() === name.toLowerCase());
+        if (!it) { it = { name, category: "Umum", unit: "pcs", amount: 0, wantedStock: 1, expiryDate: "" }; pantryItems.push(it); }
+        it.amount = Math.round((Number(it.amount || 0) + qty) * 1000) / 1000;
+        pendingQueue.unshift({ action: "grocery", mode: "grocery", type: "Grocery", item: it.name, amount: qty, price: evalFormula(rawP), priceFormula: toArchiveFormula(rawP), date: todayIso() });
+        added++;
+      });
+      saveQueue(); saveCache(); populateFiltersAndDatalist(); renderPantry(); renderArchive(); closeQuickPaste();
+      showToast(`${added} baris masuk antrean`, true);
+    }
+
+    function openEditPantry(idx) {
+      const it = pantryItems[idx]; if (!it) return;
+      document.getElementById("epIndex").value = idx;
+      document.getElementById("epName").value = it.name || "";
+      document.getElementById("epCategory").value = it.category || "";
+      document.getElementById("epUnit").value = it.unit || "";
+      document.getElementById("epAmount").value = it.amount ?? 0;
+      updateNumberAssist("epAmount", "epAmountAssist", "qty");
+      setDateField("epExpiry", parseDateToIso(it.expiryDate));
+      clearFormula("epPrice", "epPricePreview");
+      document.getElementById("editPantryModal").classList.add("open");
+    }
+    function closeEditPantry() { closeNumpad(); document.getElementById("editPantryModal").classList.remove("open"); }
+    function saveEditPantry(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById("epIndex").value);
+      const it = pantryItems[idx]; if (!it) return;
+      const oldAmt = Number(it.amount || 0);
+      const newAmt = Math.max(0, Number(document.getElementById("epAmount").value || 0));
+      const rawPrice = document.getElementById("epPrice").value;
+      const priceVal = evalFormula(rawPrice);
+      const priceFormula = toArchiveFormula(rawPrice);
+      it.name = toProperCasePreserveParens(document.getElementById("epName").value || it.name);
+      it.category = toProperCasePreserveParens(document.getElementById("epCategory").value || "");
+      it.unit = document.getElementById("epUnit").value.trim();
+      it.amount = newAmt;
+      const expIso = document.getElementById("epExpiry").value;
+      if (expIso) it.expiryDate = formatIsoLabel(expIso);
+      const diff = Math.round((newAmt - oldAmt) * 1000) / 1000;
+      if (diff !== 0 || priceVal > 0) {
+        const mode = diff < 0 ? "outgoing" : "grocery";
+        pendingQueue.unshift({ action: mode, mode, type: mode === "outgoing" ? "Outgoing" : "Grocery", item: it.name, amount: Math.abs(diff) || 1, price: priceVal, priceFormula, date: todayIso() });
+        saveQueue();
+      }
+      saveCache(); populateFiltersAndDatalist(); renderPantry(); renderArchive(); closeEditPantry();
+      showToast("Item Pantry diperbarui");
+    }
+
+    function resetDateFilters() { setDateField("fltFrom", ""); setDateField("fltTo", ""); document.getElementById("fltType").value = "ALL"; renderArchive(); }
+    function getFilteredArchiveRows() {
+      const fromIso = document.getElementById("fltFrom").value;
+      const toIso = document.getElementById("fltTo").value;
+      const tFilter = document.getElementById("fltType").value;
+      const pendingRows = pendingQueue.map((q, i) => ({ ...q, iso: parseDateToIso(q.date) || todayIso(), dateLabel: formatIsoLabel(q.date || todayIso()), _source: "queue", _idx: i, _status: "Pending" }));
+      const syncedRows = archiveRows.map((a, i) => ({ ...a, iso: parseDateToIso(a.dateBought || a.date) || "", dateLabel: a.dateBought || a.date || "—", _source: "archive", _idx: i, _status: "Synced" }));
+      return [...pendingRows, ...syncedRows].filter(r => {
+        const typ = r.type || (r.mode === "outgoing" ? "Outgoing" : "Grocery");
+        if (tFilter !== "ALL" && !new RegExp(tFilter, "i").test(typ)) return false;
+        if (fromIso && r.iso && r.iso < fromIso) return false;
+        if (toIso && r.iso && r.iso > toIso) return false;
+        return true;
+      });
+    }
+    function renderArchive() {
+      const rows = getFilteredArchiveRows();
+      document.getElementById("archiveBody").innerHTML = rows.length ? rows.map(r => {
+        const typ = r.type || (r.mode === "outgoing" ? "Outgoing" : "Grocery");
+        const val = Number(r.price || evalFormula(r.priceFormula) || 0);
+        const priceDisplay = /outgoing/i.test(typ) ? "—" : `<span class="formula-pill">${groupExprDigits(r.priceFormula || "=" + val)}</span> · <span class="subtotal-pill">Rp ${fmtNum(val)}</span>`;
+        return `<tr>
+          <td>${r.dateLabel}</td><td>${typ}</td><td><strong>${r.item}</strong></td>
+          <td class="num">${fmtNum(r.amount)}</td><td class="num">${priceDisplay}</td>
+          <td><span class="badge ${r._source === "queue" ? "b-pending" : "b-in"}">${r._status}</span></td>
+          <td><div class="row-actions"><button type="button" class="btn btn-sm" onclick="openEditArchive('${r._source}', ${r._idx})">Edit</button></div></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Tidak ada data pada rentang ini.</td></tr>`;
+
+      document.getElementById("usageRangeLabel").textContent = `Rentang: ${formatIsoLabel(document.getElementById("fltFrom").value)} s/d ${formatIsoLabel(document.getElementById("fltTo").value)}`;
+      const map = new Map();
+      rows.forEach(r => {
+        const key = String(r.item || "").trim(); if (!key) return;
+        if (!map.has(key)) map.set(key, { item: key, outQty: 0, inQty: 0, spend: 0 });
+        const agg = map.get(key); const qty = Number(r.amount || 0);
+        const typ = r.type || (r.mode === "outgoing" ? "Outgoing" : "Grocery");
+        if (/outgoing/i.test(typ)) agg.outQty += qty;
+        else { agg.inQty += qty; agg.spend += Number(r.price || evalFormula(r.priceFormula) || 0); }
+      });
+      const list = [...map.values()].sort((a, b) => b.outQty - a.outQty || a.item.localeCompare(b.item));
+      document.getElementById("usageBody").innerHTML = list.length ? list.map(u => {
+        const net = u.inQty - u.outQty;
+        return `<tr><td><strong>${u.item}</strong></td><td class="num">${fmtNum(u.outQty)}</td><td class="num">${fmtNum(u.inQty)}</td><td class="num">${net >= 0 ? "+" : ""}${fmtNum(net)}</td><td class="num">${fmtNum(u.spend)}</td></tr>`;
+      }).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada rekap pemakaian.</td></tr>`;
+    }
+    function openEditArchive(source, idx) {
+      const row = source === "queue" ? pendingQueue[idx] : archiveRows[idx]; if (!row) return;
+      const typ = row.type || (row.mode === "outgoing" ? "Outgoing" : "Grocery");
+      document.getElementById("eaSource").value = source; document.getElementById("eaIndex").value = idx;
+      document.getElementById("eaItem").value = row.item || "";
+      setDateField("eaDate", parseDateToIso(row.dateBought || row.date) || todayIso());
+      document.getElementById("eaAmount").value = row.amount ?? 1;
+      updateNumberAssist("eaAmount", "eaAmountAssist", "qty");
+      document.getElementById("eaPriceWrap").classList.toggle("hidden", /outgoing/i.test(typ));
+      document.getElementById("eaPrice").value = row.priceFormula || (row.price ? String(row.price) : "");
+      onFormulaInput("eaPrice", "eaPricePreview");
+      document.getElementById("editArchiveModal").classList.add("open");
+    }
+    function closeEditArchive() { closeNumpad(); document.getElementById("editArchiveModal").classList.remove("open"); }
+    function saveEditArchive(e) {
+      e.preventDefault();
+      const source = document.getElementById("eaSource").value;
+      const idx = Number(document.getElementById("eaIndex").value);
+      const row = source === "queue" ? pendingQueue[idx] : archiveRows[idx]; if (!row) return;
+      const typ = row.type || (row.mode === "outgoing" ? "Outgoing" : "Grocery");
+      row.item = toProperCasePreserveParens(document.getElementById("eaItem").value || row.item);
+      row.date = document.getElementById("eaDate").value || todayIso();
+      row.dateBought = formatIsoLabel(row.date);
+      row.amount = Number(document.getElementById("eaAmount").value || 1);
+      if (!/outgoing/i.test(typ)) { const rawP = document.getElementById("eaPrice").value; row.price = evalFormula(rawP); row.priceFormula = toArchiveFormula(rawP); }
+      saveQueue(); saveCache(); renderArchive(); closeEditArchive(); showToast("Riwayat diperbarui");
+    }
+
+    function addChecklistItem() {
+      const rawName = document.getElementById("chkNameInput").value.trim();
+      const qty = Number(document.getElementById("chkQtyInput").value || 1);
+      if (!rawName) { showToast("Ketik nama item"); return; }
+      const match = pantryItems.find(i => i.name.toLowerCase() === rawName.toLowerCase());
+      const cat = toProperCasePreserveParens(document.getElementById("chkCatInput").value || match?.category || "Lorong Umum");
+      checklistItems.unshift({ name: match ? match.name : toProperCasePreserveParens(rawName), category: cat, unit: match?.unit || "", qty, checked: false });
+      saveChecklist(); renderChecklist();
+      document.getElementById("chkNameInput").value = "";
+      document.getElementById("chkCatInput").value = "";
+    }
+    function importLowStockChecklist() {
+      let added = 0;
+      pantryItems.forEach(it => {
+        const st = stockStatus(it.amount, it.wantedStock).label;
+        if ((st === "Low Stock" || st === "Out Of Stock") && !checklistItems.some(c => c.name.toLowerCase() === it.name.toLowerCase())) {
+          const need = Math.max(1, Number(it.wantedStock || 1) - Number(it.amount || 0));
+          checklistItems.push({ name: it.name, category: it.category || "Lorong Umum", unit: it.unit || "", qty: need, checked: false });
+          added++;
+        }
+      });
+      saveChecklist(); renderChecklist();
+      showToast(added ? `Ditambahkan ${added} item Low/Out Stock` : "Semua Low/Out Stock sudah ada");
+    }
+    function toggleCheck(idx) { checklistItems[idx].checked = !checklistItems[idx].checked; saveChecklist(); renderChecklist(); }
+    function clearCheckedChecklist() { checklistItems = checklistItems.filter(c => !c.checked); saveChecklist(); renderChecklist(); }
+    function moveChecklistToGrocery(idx) {
+      const c = checklistItems[idx]; if (!c) return;
+      const pIdx = pantryItems.findIndex(i => i.name.toLowerCase() === c.name.toLowerCase());
+      openMoveModal("grocery", pIdx >= 0 ? pIdx : null, c.name, c.qty);
+    }
+    function renderChecklist() {
+      const doneCnt = checklistItems.filter(c => c.checked).length;
+      const totalCnt = checklistItems.length;
+      const pct = totalCnt ? Math.round((doneCnt / totalCnt) * 100) : 0;
+      document.getElementById("checkProgressLabel").textContent = `Progres Belanja: ${fmtNum(doneCnt)}/${fmtNum(totalCnt)} item masuk troli (${pct}%)`;
+      document.getElementById("checkProgressBar").style.width = `${pct}%`;
+
+      let est = 0;
+      const groups = new Map();
+      checklistItems.forEach((c, i) => {
+        const hist = findLastPriceInfo(c.name, c.qty);
+        const lineEst = hist ? Math.round(hist.unitRate * Number(c.qty || 1)) : 0;
+        if (!c.checked) est += lineEst;
+        const cat = c.category || "Lorong Umum";
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push({ ...c, idx: i, lineEst });
+      });
+      document.getElementById("checkEstTotal").textContent = `Sisa Estimasi: Rp ${fmtNum(est)}`;
+
+      const el = document.getElementById("checklistContainer");
+      el.innerHTML = totalCnt ? [...groups.entries()].map(([cat, list]) => `
+        <div class="aisle-group">
+          <div class="aisle-title">${cat.toUpperCase()} (${fmtNum(list.length)})</div>
+          <div class="check-list">${list.map(c => `
+            <div class="check-item ${c.checked ? "done" : ""}">
+              <label class="check-left">
+                <input type="checkbox" ${c.checked ? "checked" : ""} onchange="toggleCheck(${c.idx})" />
+                <div>
+                  <div class="check-title">${c.name}</div>
+                  <div class="check-meta">Qty: ${fmtNum(c.qty)} ${c.unit || ""}${c.lineEst ? ` • ~Rp ${fmtNum(c.lineEst)}` : ""}</div>
+                </div>
+              </label>
+              <button type="button" class="btn btn-sm btn-terra" onclick="moveChecklistToGrocery(${c.idx})">Arsipkan</button>
+            </div>
+          `).join("")}</div>
+        </div>
+      `).join("") : `<div style="color:var(--muted);">Checklist kosong. Tambahkan item atau klik Auto Isi Low/Out Stock.</div>`;
+      updateStickyBar();
+    }
+    function updateStickyBar() {
+      const done = checklistItems.filter(c => c.checked).length;
+      const perItem = new Map();
+      pendingQueue.forEach(q => perItem.set(q.item, (perItem.get(q.item) || 0) + 1));
+      const topDup = [...perItem.entries()].filter(([, n]) => n > 1).length;
+      document.getElementById("stickySummary").textContent =
+        `Antrean: ${fmtNum(pendingQueue.length)}${topDup ? ` (${topDup} item ganda)` : ""} • Checklist: ${fmtNum(done)}/${fmtNum(checklistItems.length)}`;
+    }
+
+    async function syncFromSheet() {
+      document.getElementById("statusText").textContent = "Menarik data dari Pantry Tracker...";
+      try {
+        const res = await fetch(`${API_URL}?action=dashboard`).then(r => r.json());
+        pantryItems = res.items || []; archiveRows = res.archive || [];
+        saveCache(); populateFiltersAndDatalist(); renderPantry(); renderArchive(); renderChecklist();
+        document.getElementById("statusText").textContent = `Synced • ${fmtNum(pantryItems.length)} item Pantry`;
+        showToast("Sync dari Sheet berhasil");
+      } catch {
+        document.getElementById("statusText").textContent = "Mode lokal (offline/cache)";
+        populateFiltersAndDatalist(); renderPantry(); renderArchive(); renderChecklist();
+      }
+    }
+    async function syncToSheet() {
+      if (!pendingQueue.length) { showToast("Tidak ada antrean pending"); return; }
+      const remaining = []; let sent = 0;
+      for (const tx of pendingQueue) {
+        try {
+          const payload = { ...tx, priceFormula: tx.mode === "grocery" ? (tx.priceFormula || toArchiveFormula(tx.price)) : "" };
+          const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: tx.action || tx.mode || "grocery", ...payload }) }).then(r => r.json());
+          if (res && res.ok) sent++; else remaining.push(tx);
+        } catch { remaining.push(tx); }
+      }
+      pendingQueue = remaining; saveQueue();
+      showToast(`Terkirim ${sent} transaksi ke Archive`);
+      if (sent > 0) await syncFromSheet();
+    }
+
+    const cached = loadJson(CACHE_KEY, {});
+    pantryItems = cached.pantryItems || [];
+    archiveRows = cached.archiveRows || [];
+    document.getElementById("compactToggleBtn").textContent = isCompactView ? "Mode: Kartu" : "Mode: Tabel";
+    setDateField("mDate", todayIso());
+    updateNumberAssist("chkQtyInput", "chkQtyAssist", "qty");
+    saveQueue(); populateFiltersAndDatalist(); renderPantry(); renderArchive(); renderChecklist(); syncFromSheet();
+  </script>
+</body>
+</html>
